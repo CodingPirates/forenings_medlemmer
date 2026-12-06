@@ -2,17 +2,36 @@
 
 {% include 'members/notifications.html' %}
 
+{% for message in messages %}
+  <div class="alert alert-{{ message.tags }}" role="alert">{{ message }}</div>
+{% endfor %}
+
 <h1>Familiedetaljer</h1>
 <p>
   Din familie er registreret på e-mail adressen <a class="text-info">
-  {{family.email}}</a>. Information om tilmeldinger til hold og aktiviteter
-  bliver sendt til denne adresse.
+  {{family.email}}</a>.<br>
+  Information om tilmeldinger og aktiviteter kan sendes til familiens adresse og 
+  til den enkelte persons e-mailadresse.
 </p>
+<p>
+  Hvis du fravælger e-mails, kan familien og familiens personer gå glip af
+  vigtige beskeder, herunder information om tilmeldinger og aktiviteter.
+</p>
+<form method="post">
+  {% csrf_token %}
+  {{ email_preference_form.non_field_errors }}
+  {{ email_preference_form.dont_send_mails.errors }}
+  <label for="{{ email_preference_form.dont_send_mails.id_for_label }}">
+    {{ email_preference_form.dont_send_mails }}
+    {{ email_preference_form.dont_send_mails.label }}
+  </label>
+  <button class="btn btn-success" type="submit">Gem e-mailindstilling</button>
+</form>
 <section>
   <h2>Personer</h2>
   <p>
     Under menupunktet Afdelinger kan du finde afdelinger skrive dit barn op til
-    fremtidige klubaftener. Under Afdelinger kan du om der der allerede nu er
+    fremtidige klubaftener. Under Afdelinger kan du se om der der allerede nu er 
     afdelinger i nærheden af dig, der har åbent for tilmeldinger, og det vil
     også være her du kan tilmelde dit barn, hvis I har modtaget en invitation
     på mail.
@@ -91,7 +110,7 @@
           Pirates nemt kan få fat i jer.
         </div>
     {%endif%}
-    {% if need_confirmation %}
+     {% if need_confirmation %}
         <div class="info-box">
           Det er længe siden du sidst bekræftede dine oplysninger.
           <a class="button-success" href="{% url 'confirm_details' %}">
