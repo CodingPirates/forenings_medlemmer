@@ -1,9 +1,11 @@
 from django.contrib import admin
-from django.contrib.auth.models import Permission
+from django.contrib.auth.models import AnonymousUser, Permission
 from django.contrib.auth import get_user_model
+from django.template.loader import render_to_string
 from django.test import RequestFactory, TestCase
 from django.urls import reverse
 
+from members.admin.notifications import get_admin_notifications
 from members.admin.volunteerrequestitem_admin import (
     VolunteerRequestItemAdmin,
     VolunteerRequestItemDepartmentListFilter,
@@ -118,3 +120,17 @@ class TestVolunteerRequestItemAdmin(TestCase):
         )
 
         self.assertEqual(response.status_code, 200)
+
+    def test_notifications_are_hidden_after_logout_with_stale_context(self):
+        request = self.make_request(user=self.superuser)
+        notifications = get_admin_notifications(request)
+        self.assertTrue(notifications)
+
+        request.user = AnonymousUser()
+        content = render_to_string(
+            "admin/includes/admin_notifications.html",
+            {"admin_notifications": notifications},
+            request=request,
+        )
+
+        self.assertNotIn("nye frivillig-anmodninger", content)
