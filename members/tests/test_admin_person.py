@@ -77,7 +77,9 @@ class TestPersonAdmin(TestCase):
             request, self.admin.get_queryset(request), "Unikt Frivillignavn"
         )
 
-        self.assertQuerySetEqual(queryset, [self.person], transform=lambda person: person)
+        self.assertQuerySetEqual(
+            queryset, [self.person], transform=lambda person: person
+        )
 
     def test_board_and_leader_choices_match_accessible_persons(self):
         no_user = PersonFactory(user=None)

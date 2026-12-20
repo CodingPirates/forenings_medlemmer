@@ -477,10 +477,10 @@ class DepartmentAdmin(admin.ModelAdmin):
 
     def formfield_for_manytomany(self, db_field, request, **kwargs):
         if db_field.name == "department_leaders":
-            kwargs["queryset"] = self.admin_site.get_model_admin(Person).get_queryset(
-                request
-            ).order_by(
-                Upper("name")
+            kwargs["queryset"] = (
+                self.admin_site.get_model_admin(Person)
+                .get_queryset(request)
+                .order_by(Upper("name"))
             )
         return super().formfield_for_manytomany(db_field, request, **kwargs)
 

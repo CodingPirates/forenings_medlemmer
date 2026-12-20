@@ -417,5 +417,5 @@ class PersonAdmin(admin.ModelAdmin):
                 | Q(
                     family__person__activityinvite__activity__department__in=departments
                 )
-             | Q(volunteer__department__in=departments)
+                | Q(volunteer__department__in=departments)
             ).distinct()
