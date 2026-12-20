@@ -396,7 +396,7 @@ class PersonAdmin(admin.ModelAdmin):
 
     anonymize_persons.short_description = "Anonymisér person"
 
-    # Only view persons related to users department (all family, via participant, waitinglist & invites)
+    # Include department volunteers and families related via participants, waiting lists or invites.
     def get_queryset(self, request):
         qs = super(PersonAdmin, self).get_queryset(request)
         if (
@@ -417,4 +417,5 @@ class PersonAdmin(admin.ModelAdmin):
                 | Q(
                     family__person__activityinvite__activity__department__in=departments
                 )
+                | Q(volunteer__department__in=departments)
             ).distinct()

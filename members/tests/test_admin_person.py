@@ -2,10 +2,18 @@ from django.contrib import admin
 from django.contrib.messages.storage.fallback import FallbackStorage
 from django.contrib.auth import get_user_model
 from django.test import RequestFactory, TestCase
+from django.utils import timezone
 
 from members.admin.admin_actions import AdminActions
 from members.admin.person_admin import PersonAdmin
-from members.models import AdminUserInformation, EmailItem, Person, Volunteer
+from members.models import (
+    AdminUserInformation,
+    Department,
+    EmailItem,
+    Person,
+    Union,
+    Volunteer,
+)
 from members.tests.factories import ActivityFactory, DepartmentFactory, PersonFactory
 
 
@@ -42,6 +50,74 @@ class TestPersonAdmin(TestCase):
         setattr(request, "session", self.client.session)
         setattr(request, "_messages", FallbackStorage(request))
         return request
+
+    def test_queryset_includes_volunteers_only_from_accessible_departments(self):
+        other_department = DepartmentFactory()
+        Volunteer.objects.create(person=self.person, department=self.department)
+        Volunteer.objects.create(
+            person=self.person, department=self.department, removed=timezone.now()
+        )
+        Volunteer.objects.create(person=self.other_person, department=other_department)
+        former_volunteer = PersonFactory()
+        Volunteer.objects.create(
+            person=former_volunteer, department=self.department, removed=timezone.now()
+        )
+
+        queryset = self.admin.get_queryset(self.make_request(self.user))
+
+        self.assertCountEqual(queryset, [self.person, former_volunteer])
+
+    def test_volunteer_is_available_in_person_search(self):
+        self.person.name = "Unikt Frivillignavn"
+        self.person.save()
+        Volunteer.objects.create(person=self.person, department=self.department)
+        request = self.make_request(self.user)
+
+        queryset, _ = self.admin.get_search_results(
+            request, self.admin.get_queryset(request), "Unikt Frivillignavn"
+        )
+
+        self.assertQuerySetEqual(
+            queryset, [self.person], transform=lambda person: person
+        )
+
+    def test_board_and_leader_choices_match_accessible_persons(self):
+        no_user = PersonFactory(user=None)
+        Volunteer.objects.create(person=self.person, department=self.department)
+        Volunteer.objects.create(person=no_user, department=self.department)
+        self.other_person.user.is_staff = True
+        self.other_person.user.save()
+        request = self.make_request(self.user)
+        expected = self.admin.get_queryset(request)
+
+        for model, field_name in (
+            (Union, "board_members"),
+            (Department, "department_leaders"),
+        ):
+            with self.subTest(field=field_name):
+                model_admin = admin.site.get_model_admin(model)
+                field = model_admin.formfield_for_manytomany(
+                    model._meta.get_field(field_name), request
+                )
+                self.assertCountEqual(field.queryset, expected)
+                self.assertCountEqual(field.queryset, [self.person, no_user])
+                self.assertCountEqual(
+                    field.clean([str(self.person.pk), str(no_user.pk)]),
+                    [self.person, no_user],
+                )
+
+    def test_board_and_leader_choices_include_all_persons_for_superuser(self):
+        request = self.make_request(self.superuser)
+        for model, field_name in (
+            (Union, "board_members"),
+            (Department, "department_leaders"),
+        ):
+            with self.subTest(field=field_name):
+                model_admin = admin.site.get_model_admin(model)
+                field = model_admin.formfield_for_manytomany(
+                    model._meta.get_field(field_name), request
+                )
+                self.assertCountEqual(field.queryset, Person.objects.all())
 
     def test_contact_sharing_fields_are_in_consent_fieldset(self):
         fieldsets = self.admin.get_fieldsets(
