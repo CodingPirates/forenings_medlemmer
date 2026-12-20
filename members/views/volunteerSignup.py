@@ -3,6 +3,7 @@ from django.shortcuts import render
 from django.views.decorators.clickjacking import xframe_options_exempt
 from django.utils import timezone
 from django.urls import reverse
+from django.db import transaction
 from django.db.models import Prefetch, Q
 import hashlib
 import os
@@ -23,7 +24,7 @@ from members.models.volunteerrequestitem import VolunteerRequestItem
 from members.models.volunteer import Volunteer
 from members.utils.user import user_to_person
 from members.utils.auth_logging import Event, log_auth_event
-from members.utils.admin_log import log_person_contact_preference_change
+from members.utils.admin_log import log_person_changes
 from members.utils.volunteer_confirmation import log_volunteer_user_confirmation_change
 from members.models.emailtemplate import EmailTemplate
 
@@ -374,7 +375,13 @@ def volunteerSignup(request):
                     person.allow_contact_from_cpdk_at = (
                         now if new_allow_contact_from_cpdk else None
                     )
-                    changed_fields.append("Må Coding Pirates Denmark kontakte mig?")
+                    changed_fields.append(
+                        (
+                            "Må Coding Pirates Denmark kontakte mig?",
+                            "Nej" if new_allow_contact_from_cpdk else "Ja",
+                            "Ja" if new_allow_contact_from_cpdk else "Nej",
+                        )
+                    )
 
                 if (
                     person.allow_contact_from_other_at is not None
@@ -382,18 +389,23 @@ def volunteerSignup(request):
                     person.allow_contact_from_other_at = (
                         now if new_allow_contact_from_other else None
                     )
-                    changed_fields.append("Må andre afdelinger kontakte mig?")
+                    changed_fields.append(
+                        (
+                            "Må andre afdelinger kontakte mig?",
+                            "Nej" if new_allow_contact_from_other else "Ja",
+                            "Ja" if new_allow_contact_from_other else "Nej",
+                        )
+                    )
 
                 if changed_fields:
-                    person.save(
-                        update_fields=[
-                            "allow_contact_from_cpdk_at",
-                            "allow_contact_from_other_at",
-                        ]
-                    )
-                    log_person_contact_preference_change(
-                        request, person, changed_fields
-                    )
+                    with transaction.atomic():
+                        person.save(
+                            update_fields=[
+                                "allow_contact_from_cpdk_at",
+                                "allow_contact_from_other_at",
+                            ]
+                        )
+                        log_person_changes(request, person, changed_fields)
 
                 return HttpResponseRedirect(reverse("volunteer_signup"))
 

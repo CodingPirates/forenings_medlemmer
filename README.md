@@ -21,6 +21,18 @@ volunteers.
 For more info, see our [contributing guide](./.github/CONTRIBUTING.md) or ask on
 [Slack][slack]
 
+Waiting-list changes made by a signed-in user are recorded in the affected
+person's Django admin history, including the user, time, person ID and department
+ID. Removals identify whether they were requested on the family page or through
+the admin waiting-list action. Removals caused by activity invitations or
+signups also include the reason and activity. Changes made without a signed-in
+user, such as the anonymization management command, are not included in this
+history.
+
+Changes made on the family person form and to volunteer contact preferences are
+recorded in the person's admin history with old and new values. The recorded
+values are removed when the person is anonymized.
+
 <!-- Links -->
 
 [cpdk]: https://codingpirates.dk

@@ -13,6 +13,7 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from members.models.payment import Payment
 from members.models.union import Union
 from members.utils.address import format_address
+from members.utils.admin_log import PERSON_CHANGES_PREFIX
 import logging
 
 logger = logging.getLogger(__name__)
@@ -407,6 +408,31 @@ class Person(models.Model):
         )
         self.anonymized = True
         self.save()
+
+        person_logs = LogEntry.objects.filter(
+            content_type=ContentType.objects.get_for_model(self),
+            object_id=self.pk,
+        )
+        person_logs.filter(change_message__startswith=PERSON_CHANGES_PREFIX).update(
+            object_repr="Anonymiseret",
+            change_message="Personoplysninger ændret (anonymiseret).",
+        )
+        waiting_list_logs = person_logs.filter(
+            models.Q(change_message__startswith="Tilføjet til venteliste: Person ")
+            | models.Q(change_message__startswith="Fjernet fra venteliste: Person ")
+        )
+        for log_entry in waiting_list_logs:
+            action, separator, department = log_entry.change_message.partition(
+                ", Afdeling "
+            )
+            if separator:
+                action = action.split(" venteliste: ", 1)[0]
+                log_entry.change_message = (
+                    f"{action} venteliste: Person Anonymiseret (id:{self.pk}), "
+                    f"Afdeling {department}"
+                )
+                log_entry.object_repr = "Anonymiseret"
+                log_entry.save(update_fields=["change_message", "object_repr"])
 
         if user_id := getattr(request.user, "pk", None):
             LogEntry.objects.create(

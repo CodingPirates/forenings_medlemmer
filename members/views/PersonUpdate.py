@@ -23,7 +23,7 @@ def PersonUpdate(request, id):
         if request.method == "POST":
             form = PersonForm(request.POST, instance=person)
             if form.is_valid():
-                UpdatePersonFromForm(person, form)
+                UpdatePersonFromForm(person, form, request)
                 return HttpResponseRedirect(reverse("family_detail"))
         else:
             form = PersonForm(instance=person)

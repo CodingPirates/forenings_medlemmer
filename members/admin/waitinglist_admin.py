@@ -25,6 +25,7 @@ from members.models import (
     Municipality,
     Union,
 )
+from members.models.waitinglist import waiting_list_removal_reason
 
 
 class WaitingListActivityFilter(admin.SimpleListFilter):
@@ -388,7 +389,10 @@ class WaitingListAdmin(admin.ModelAdmin):
                                         template.makeEmail(
                                             wl.person.family, mail_context, True
                                         )
-                                    wl.delete()
+                                    with waiting_list_removal_reason(
+                                        "fjernet via ventelistehandling i admin"
+                                    ):
+                                        wl.delete()
                                     persons_deleted_from_wl += 1
 
                         except Exception:

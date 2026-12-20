@@ -61,6 +61,25 @@ class TestVolunteerSignupView(TestCase):
             "Må andre afdelinger kontakte mig?",
             log_entry.get_change_message(),
         )
+        self.assertIn(
+            'Må Coding Pirates Denmark kontakte mig?: "Nej" → "Ja"',
+            log_entry.change_message,
+        )
+        self.assertIn(
+            'Må andre afdelinger kontakte mig?: "Nej" → "Ja"',
+            log_entry.change_message,
+        )
+        self.assertEqual(log_entry.user_id, self.person.user_id)
+
+        self.client.post(
+            reverse("volunteer_signup"),
+            {"form_id": "volunteer_contact_preference", "person_id": self.person.pk},
+        )
+        log_entry = LogEntry.objects.filter(object_id=str(self.person.pk)).latest("pk")
+        self.assertIn(
+            'Må Coding Pirates Denmark kontakte mig?: "Ja" → "Nej"',
+            log_entry.change_message,
+        )
 
     def test_rejects_updates_for_other_familys_volunteer(self):
         other_volunteer = VolunteerFactory(
