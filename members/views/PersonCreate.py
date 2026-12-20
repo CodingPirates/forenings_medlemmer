@@ -20,7 +20,7 @@ def PersonCreate(request, membertype):
         person.family = family
         form = PersonForm(request.POST, instance=person)
         if form.is_valid():
-            UpdatePersonFromForm(person, form)
+            UpdatePersonFromForm(person, form, request)
             return HttpResponseRedirect(reverse("family_detail"))
     else:
         person = Person()

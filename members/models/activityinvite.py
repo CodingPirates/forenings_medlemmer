@@ -137,9 +137,14 @@ class ActivityInvite(models.Model):
                 self.activity.is_season()
                 and self.activity.remove_from_waiting_list_on_invite
             ):
-                members.models.waitinglist.WaitingList.objects.filter(
-                    person=self.person, department=self.activity.department
-                ).delete()
+                reason = (
+                    f"invitation til aktivitet {self.activity.name} "
+                    f"(id:{self.activity_id})"
+                )
+                with members.models.waitinglist.waiting_list_removal_reason(reason):
+                    members.models.waitinglist.WaitingList.objects.filter(
+                        person=self.person, department=self.activity.department
+                    ).delete()
         else:
             return super(ActivityInvite, self).save(*args, **kwargs)
 

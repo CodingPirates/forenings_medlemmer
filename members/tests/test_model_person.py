@@ -22,6 +22,46 @@ from members.tests.factories.user_factory import UserFactory
 
 
 class TestModelPerson(TestCase):
+    def test_anonymize_removes_person_values_from_new_history(self):
+        person = PersonFactory(name="Anna Hansen", streetname="Gamlevej")
+        actor = UserFactory(is_superuser=True, is_active=True)
+        content_type = ContentType.objects.get_for_model(person)
+        details = LogEntry.objects.create(
+            user=actor,
+            content_type=content_type,
+            object_id=person.pk,
+            object_repr=person.name,
+            action_flag=CHANGE,
+            change_message='Personoplysninger ændret: Vejnavn: "Gamlevej" → "Nyvej"',
+        )
+        waiting_list = LogEntry.objects.create(
+            user=actor,
+            content_type=content_type,
+            object_id=person.pk,
+            object_repr="Tidligere Navn",
+            action_flag=CHANGE,
+            change_message=(
+                f"Fjernet fra venteliste: Person Tidligere Navn (id:{person.pk}), "
+                "Afdeling Allerød (id:97), Årsag: tilmelding"
+            ),
+        )
+        request = type("Request", (), {"user": actor})()
+
+        person.anonymize(request, relaxed=True)
+
+        details.refresh_from_db()
+        waiting_list.refresh_from_db()
+        self.assertEqual(details.object_repr, "Anonymiseret")
+        self.assertEqual(
+            details.change_message, "Personoplysninger ændret (anonymiseret)."
+        )
+        self.assertEqual(waiting_list.object_repr, "Anonymiseret")
+        self.assertEqual(
+            waiting_list.change_message,
+            f"Fjernet fra venteliste: Person Anonymiseret (id:{person.pk}), "
+            "Afdeling Allerød (id:97), Årsag: tilmelding",
+        )
+
     def mock_reference_time(self, time):
         def mock(timezone):
             pass

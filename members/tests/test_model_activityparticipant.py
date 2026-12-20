@@ -1,8 +1,11 @@
 from datetime import datetime, timedelta
 
-from django.test import TestCase
+from django.contrib.admin.models import LogEntry
+from django.contrib.contenttypes.models import ContentType
+from django.test import RequestFactory, TestCase
 from django.utils import timezone
 
+from members.middleware.waiting_list_log_middleware import WaitingListLogMiddleware
 from members.models.activityparticipant import ActivityParticipant
 from members.models.person import Person
 from members.models.waitinglist import WaitingList
@@ -12,6 +15,7 @@ from .factories import (
     ActivityParticipantFactory,
     DepartmentFactory,
     FamilyFactory,
+    PersonFactory,
     UnionFactory,
 )
 
@@ -55,14 +59,37 @@ class TestModelActivityParticipant(TestCase):
         self.other_waitinglist_id = other_waitinglist.id
 
     def test_save_waiting_list(self):
+        actor = PersonFactory()
+        request = RequestFactory().post("/")
+        request.user = actor.user
         self.participant = ActivityParticipant(
             note="test_save_waiting_list", activity=self.activity, person=self.person
         )
-        self.participant.save()
+        WaitingListLogMiddleware(lambda request: self.participant.save())(request)
         self.assertFalse(WaitingList.objects.filter(pk=self.waitinglist_id).exists())
         self.assertFalse(
             WaitingList.objects.filter(pk=self.other_waitinglist_id).exists()
         )
+        logs = LogEntry.objects.filter(
+            content_type=ContentType.objects.get_for_model(self.person),
+            object_id=str(self.person.pk),
+        )
+        self.assertEqual(logs.count(), 2)
+        self.assertEqual(set(logs.values_list("user_id", flat=True)), {actor.user_id})
+        for log in logs:
+            self.assertIn(
+                f"Årsag: tilmelding til aktivitet {self.activity.name} "
+                f"(id:{self.activity.pk})",
+                log.change_message,
+            )
+        for department in (self.department, self.other_department):
+            self.assertTrue(
+                any(
+                    f"Afdeling {department.name} (id:{department.pk})"
+                    in log.change_message
+                    for log in logs
+                )
+            )
 
     def test_save_keeps_waiting_lists_when_removal_is_disabled(self):
         self.activity.remove_from_waiting_lists_on_signup = False

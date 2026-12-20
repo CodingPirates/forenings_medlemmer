@@ -200,9 +200,14 @@ class ActivityParticipant(models.Model):
                 and self.activity.remove_from_waiting_lists_on_signup
             ):
                 # remove from all waiting lists
-                members.models.waitinglist.WaitingList.objects.filter(
-                    person=self.person
-                ).delete()
+                reason = (
+                    f"tilmelding til aktivitet {self.activity.name} "
+                    f"(id:{self.activity_id})"
+                )
+                with members.models.waitinglist.waiting_list_removal_reason(reason):
+                    members.models.waitinglist.WaitingList.objects.filter(
+                        person=self.person
+                    ).delete()
         return super(ActivityParticipant, self).save(*args, **kwargs)
 
     @staticmethod

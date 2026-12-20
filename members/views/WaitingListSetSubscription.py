@@ -5,7 +5,7 @@ from django.shortcuts import get_object_or_404
 
 from members.models.department import Department
 from members.models.person import Person
-from members.models.waitinglist import WaitingList
+from members.models.waitinglist import WaitingList, waiting_list_removal_reason
 from members.utils.user import user_to_person, has_user
 
 
@@ -32,10 +32,11 @@ def WaitingListSetSubscription(request, id, departmentId, action):
     if action == "unsubscribe":
         try:
             waiting_list = WaitingList.objects.get(person=person, department=department)
-            waiting_list.delete()
-        except Exception:
+        except WaitingList.DoesNotExist:
             raise Http404(
                 "{} er ikke på {}s venteliste".format(person.name, department.name)
             )
+        with waiting_list_removal_reason("fravalgt på familiens ventelisteside"):
+            waiting_list.delete()
 
     return HttpResponseRedirect(reverse("department_signup"))
