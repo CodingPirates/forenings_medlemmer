@@ -1,4 +1,4 @@
-{% if admin_notifications %}
+{% if request.user.is_authenticated and admin_notifications %}
     <style>
         .admin-notifications {
             display: inline-flex;
