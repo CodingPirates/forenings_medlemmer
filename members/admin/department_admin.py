@@ -23,6 +23,7 @@ from members.models import (
     Volunteer,
     VolunteerRequestItem,
 )
+from .admin_overview import AdminOverviewMixin
 
 
 class AdminUserDepartmentInline(admin.TabularInline):
@@ -113,7 +114,7 @@ class UnionDepartmentFilter(admin.SimpleListFilter):
         return queryset if self.value() is None else queryset.filter(union=self.value())
 
 
-class DepartmentAdmin(admin.ModelAdmin):
+class DepartmentAdmin(AdminOverviewMixin, admin.ModelAdmin):
     inlines = [AdminUserDepartmentInline]
 
     autocomplete_fields = ("union", "address")
@@ -211,6 +212,7 @@ class DepartmentAdmin(admin.ModelAdmin):
     actions = [
         "export_department_info_csv",
         "update_activity_mode_action",
+        "admin_overview",
     ]
 
     @staticmethod

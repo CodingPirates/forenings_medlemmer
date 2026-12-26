@@ -1,0 +1,56 @@
+{% extends "admin/base_site.html" %}
+
+{% block content %}
+<div id="content-main">
+  <form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="admin_overview">
+    {% for obj in queryset %}<input type="hidden" name="_selected_action" value="{{ obj.pk }}">{% endfor %}
+    {% if confirmation %}
+      <input type="hidden" name="admin_filter" value="{{ admin_filter }}">
+      <p>Vil du fjerne {{ confirmation.user }} som administrator for {{ confirmation.object }}?</p>
+      <button type="submit" name="confirm_remove" value="{{ confirmation.value }}">Ja, fjern tilknytningen</button>
+      <button type="submit">Annuller</button>
+    {% else %}
+      <p>Oversigten viser direkte tilknyttede brugere, også hvis de er inaktive eller ikke længere er staff.</p>
+      <p>
+        <label for="admin-filter">Administratorer:</label>
+        <select id="admin-filter" name="admin_filter">
+          <option value="all"{% if admin_filter == "all" %} selected{% endif %}>Vis alle</option>
+          <option value="without"{% if admin_filter == "without" %} selected{% endif %}>Vis dem uden administrator</option>
+          <option value="with"{% if admin_filter == "with" %} selected{% endif %}>Vis kun dem med administrator</option>
+        </select>
+        <button type="submit">Vis</button>
+      </p>
+      <table>
+        <thead><tr><th>Forening</th><th>Afdeling</th><th>Type</th><th>Administrator</th><th>E-mail</th><th>Sidste login</th><th>Aktiv</th><th>Staff</th><th>Handling</th></tr></thead>
+        <tbody>
+        {% for group in groups %}
+          {% for entry in group.entries %}
+            {% for admin in entry.admins %}
+              <tr>
+                <td><a href="{% url 'admin:members_union_change' group.union.pk %}" target="_blank" rel="noopener noreferrer">{{ group.union.name }}</a></td>
+                <td>{% if entry.kind == "department" %}<a href="{% url 'admin:members_department_change' entry.object.pk %}" target="_blank" rel="noopener noreferrer">{{ entry.object.name }}</a>{% endif %}</td>
+                <td>{% if entry.kind == "department" %}Afdeling{% else %}Forening{% endif %}</td>
+                <td><a href="{% url 'admin:auth_user_change' admin.user.pk %}" target="_blank" rel="noopener noreferrer">{{ admin.user.get_full_name|default:admin.user.username }}</a></td><td>{{ admin.user.email }}</td>
+                <td>{{ admin.user.last_login|date:"Y-m-d H:i:s"|default:"Ikke registreret" }}</td>
+                <td>{{ admin.user.is_active|yesno:"Ja,Nej" }}</td><td>{{ admin.user.is_staff|yesno:"Ja,Nej" }}</td>
+                <td>{% if admin.can_remove %}<button type="submit" name="remove" value="{{ admin.value }}">Fjern</button>{% endif %}</td>
+              </tr>
+            {% empty %}
+              <tr><td><a href="{% url 'admin:members_union_change' group.union.pk %}" target="_blank" rel="noopener noreferrer">{{ group.union.name }}</a></td>
+                <td>{% if entry.kind == "department" %}<a href="{% url 'admin:members_department_change' entry.object.pk %}" target="_blank" rel="noopener noreferrer">{{ entry.object.name }}</a>{% endif %}</td>
+                <td>{% if entry.kind == "department" %}Afdeling{% else %}Forening{% endif %}</td>
+                <td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            {% endfor %}
+          {% endfor %}
+        {% empty %}
+          <tr><td colspan="9">Ingen foreninger eller afdelinger matcher filteret.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      <div class="submit-row"><button type="submit" name="export" value="1">Eksporter CSV</button></div>
+    {% endif %}
+  </form>
+</div>
+{% endblock %}
