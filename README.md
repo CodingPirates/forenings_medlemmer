@@ -21,6 +21,21 @@ volunteers.
 For more info, see our [contributing guide](./.github/CONTRIBUTING.md) or ask on
 [Slack][slack]
 
+## Administrator overview
+
+Select unions or departments in the Django admin and choose "Vis
+administratoroversigt". Access requires permission to view users; removal
+requires permission to change users and remains limited to accessible unions
+and departments. Users may remove their own assignment or the last
+administrator assignment.
+The overview and CSV include directly assigned users, including inactive and
+non-staff users. The administrator filter applies independently to each union
+and department and also controls the CSV export. Last login uses the user
+field, which is updated on authenticated requests. Removals are recorded in
+the admin log.
+When editing a user, each union or department assignment added or removed is
+recorded separately in the user's admin history.
+
 <!-- Links -->
 
 [cpdk]: https://codingpirates.dk

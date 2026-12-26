@@ -15,6 +15,7 @@ from django.utils.timezone import now
 from members.models import Address, AdminUserInformation, Department, Member, Person
 
 from .admin_actions import MemberSummaryExportMixin
+from .admin_overview import AdminOverviewMixin
 
 
 def generate_union_csv(queryset):
@@ -143,7 +144,7 @@ class AdminUserUnionInline(admin.TabularInline):
         return False
 
 
-class UnionAdmin(MemberSummaryExportMixin, admin.ModelAdmin):
+class UnionAdmin(AdminOverviewMixin, MemberSummaryExportMixin, admin.ModelAdmin):
     summary_selection_description = "medlemskaber i de valgte foreninger"
     summary_return_label = "Tilbage til foreningsoversigten"
     list_per_page = settings.LIST_PER_PAGE
@@ -186,7 +187,7 @@ class UnionAdmin(MemberSummaryExportMixin, admin.ModelAdmin):
         "secretary",
     )
 
-    actions = ["export_csv_union_info", "export_csv_member_summary"]
+    actions = ["export_csv_union_info", "export_csv_member_summary", "admin_overview"]
 
     def get_summary_member_queryset(self, request, queryset):
         return Member.objects.filter(union_id__in=queryset.values("pk"))

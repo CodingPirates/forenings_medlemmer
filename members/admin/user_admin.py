@@ -121,6 +121,56 @@ class UserAdmin(UserAdmin):
 
     readonly_fields = ["date_joined", "last_login"]
 
+    def save_formset(self, request, form, formset, change):
+        changes = []
+        if formset.model is AdminUserInformation:
+            for inline_form in formset.forms:
+                if not inline_form.has_changed() or not inline_form.cleaned_data:
+                    continue
+                for field, label in (
+                    ("departments", "afdeling"),
+                    ("unions", "forening"),
+                ):
+                    if field not in inline_form.cleaned_data:
+                        continue
+                    current = (
+                        {
+                            obj.pk: obj
+                            for obj in getattr(inline_form.instance, field).all()
+                        }
+                        if inline_form.instance.pk
+                        else {}
+                    )
+                    selected = {obj.pk: obj for obj in inline_form.cleaned_data[field]}
+                    for pk in current.keys() - selected.keys():
+                        changes.append((label, current[pk], "fjernet"))
+                    for pk in selected.keys() - current.keys():
+                        changes.append((label, selected[pk], "tilføjet"))
+
+        super().save_formset(request, form, formset, change)
+        for label, obj, action in changes:
+            super().log_change(
+                request,
+                form.instance,
+                f"Administratortilknytning til {label} {obj} "
+                f"(id {obj.pk}) er {action}.",
+            )
+        if changes:
+            request._admin_assignment_changes_logged = True
+
+    def construct_change_message(self, request, form, formsets, add=False):
+        if getattr(request, "_admin_assignment_changes_logged", False):
+            formsets = [
+                formset
+                for formset in formsets
+                if formset.model is not AdminUserInformation
+            ]
+        return super().construct_change_message(request, form, formsets, add)
+
+    def log_change(self, request, obj, message):
+        if message or not getattr(request, "_admin_assignment_changes_logged", False):
+            return super().log_change(request, obj, message)
+
     def get_queryset(self, request):
         qs = super(UserAdmin, self).get_queryset(request)
 
