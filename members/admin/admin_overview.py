@@ -32,9 +32,8 @@ class AdminOverviewMixin:
             departments = visible_departments.filter(pk__in=queryset.values("pk"))
             unions = visible_unions.filter(pk__in=departments.values("union_id"))
 
-        admins = (
-            AdminUserInformation.objects.select_related("user")
-            .order_by("user__last_name", "user__first_name", "user__username")
+        admins = AdminUserInformation.objects.select_related("user").order_by(
+            "user__last_name", "user__first_name", "user__username"
         )
         unions = list(
             unions.prefetch_related(
