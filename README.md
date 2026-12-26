@@ -21,6 +21,10 @@ volunteers.
 For more info, see our [contributing guide](./.github/CONTRIBUTING.md) or ask on
 [Slack][slack]
 
+To backfill missing volunteer start and end dates from the legacy timestamps, run
+`python manage.py backfill_volunteer_dates`. Existing dates are preserved, and
+timestamps are converted using the project's default time zone.
+
 <!-- Links -->
 
 [cpdk]: https://codingpirates.dk
