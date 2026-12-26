@@ -326,7 +326,7 @@ class VolunteerAdmin(admin.ModelAdmin):
         ]
 
     def get_queryset(self, request):
-        qs = super().get_queryset(request)
+        qs = super().get_queryset(request).filter(person__anonymized=False)
         if request.user.is_superuser:
             return qs
         else:

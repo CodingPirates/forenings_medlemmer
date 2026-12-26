@@ -98,6 +98,21 @@ class TestVolunteerAdmin(TestCase):
             {self.direct_volunteer.id},
         )
 
+    def test_queryset_hides_anonymized_persons_for_all_users(self):
+        anonymized_volunteer = VolunteerFactory(
+            department=self.direct_department,
+            person=PersonFactory(anonymized=True),
+            removed=None,
+        )
+
+        queryset = self.admin.get_queryset(self.make_request())
+        superuser_request = self.factory.get("/admin/members/volunteer/")
+        superuser_request.user = self.superuser
+        superuser_queryset = self.admin.get_queryset(superuser_request)
+
+        self.assertNotIn(anonymized_volunteer, queryset)
+        self.assertNotIn(anonymized_volunteer, superuser_queryset)
+
     def test_actions_include_invite_to_activity(self):
         self.user.user_permissions.add(
             Permission.objects.get(codename="view_volunteer")
