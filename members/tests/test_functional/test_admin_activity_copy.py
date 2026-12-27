@@ -38,13 +38,13 @@ class AdminActivityCopyTest(StaticLiveServerTestCase):
             streetname="Street 1",
             city="City 1",
             zipcode="1234",
-            region="Region Hovedstaden",
+            region="Region Østdanmark",
         )
         self.address2 = Address.objects.create(
             streetname="Street 2",
             city="City 2",
             zipcode="5678",
-            region="Region Sjælland",
+            region="Region Østdanmark",
         )
         self.union = Union.objects.create(name="Union1", address=self.address1)
         self.family = Family.objects.create()

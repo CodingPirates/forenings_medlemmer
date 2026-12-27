@@ -25,14 +25,14 @@ class DepartmentListTest(StaticLiveServerTestCase):
             isVisible=True,
             closed_at=None,
         )
-        self.department_1.address.region = "Region Hovedstaden"
+        self.department_1.address.region = "Region Østdanmark"
         self.department_1.address.save()
         self.department_3 = DepartmentFactory.create(
             created=(timezone.now() - timedelta(days=5)).date(),
             isVisible=False,
             closed_at=None,
         )
-        self.department_3.address.region = "Region Hovedstaden"
+        self.department_3.address.region = "Region Østdanmark"
         self.department_3.address.save()
         self.department_2 = DepartmentFactory.create(
             created=(timezone.now() - timedelta(days=5)).date(),
@@ -61,26 +61,27 @@ class DepartmentListTest(StaticLiveServerTestCase):
         self.browser.save_screenshot("test-screens/department_list_1.png")
 
         self.assertEqual(0, len(self.browser.find_elements(By.TAG_NAME, "nav")))
-        # check that there's the "Hovedstaden" region tab
-        self.browser.find_element(
+        # check that there's the "Østdanmark" region tab
+        region_tab = self.browser.find_element(
             By.XPATH,
-            "//div[@class='tabs']/ul/li[text()[contains(.,'Region Hovedstaden')]]",
-        ).click()
+            "//div[@class='tabs']/ul/li[text()[contains(.,'Region Østdanmark')]]",
+        )
+        region_index = len(region_tab.find_elements(By.XPATH, "preceding-sibling::li"))
+        region_tab.click()
         self.browser.save_screenshot("test-screens/department_list_first_region.png")
 
-        # check that the department we made in the "Hovedstaden" region is present
-        department_name = self.browser.find_element(
-            By.XPATH, "//section[@id='department-container']/div/ul/li/a"
+        # check that the department we made in the "Østdanmark" region is present
+        region_section = self.browser.find_elements(
+            By.XPATH, "//div[@class='tabs']/section[@id='department-container']"
+        )[region_index]
+        department_name = region_section.find_element(
+            By.XPATH, "./div/ul/li/a"
         ).get_attribute("text")
         self.assertEqual(department_name, self.department_1.name)
 
-        # check there is only one department preset
+        # check there is only one department present
         self.assertEqual(
-            len(
-                self.browser.find_elements(
-                    By.XPATH, "(//section[@id='department-container'])[1]/div"
-                )
-            ),
+            len(region_section.find_elements(By.XPATH, "./div")),
             1,
         )
 

@@ -37,14 +37,14 @@ class UnionAdminTest(StaticLiveServerTestCase):
             streetname="Street 1",
             city="City 1",
             zipcode="1234",
-            region="Region Hovedstaden",
+            region="Region Østdanmark",
             municipality="København",
         )
         self.address2 = Address.objects.create(
             streetname="Street 2",
             city="City 2",
             zipcode="5678",
-            region="Region Sjælland",
+            region="Region Østdanmark",
             municipality="Sorø",
         )
         self.union1 = Union.objects.create(
@@ -180,6 +180,14 @@ class UnionAdminTest(StaticLiveServerTestCase):
             f.write(self.browser.page_source)
 
     def test_admin_filter_and_search(self):
+        other_address = Address.objects.create(
+            streetname="Street 3",
+            city="City 3",
+            zipcode="9000",
+            region="Region Nordjylland",
+        )
+        Union.objects.create(name="Union3", address=other_address)
+
         # Log in to the admin site
         self.browser.get(f"{self.live_server_url}/admin/")
         username_input = self.browser.find_element(By.NAME, "username")
@@ -200,28 +208,29 @@ class UnionAdminTest(StaticLiveServerTestCase):
         self.browser.find_element(By.LINK_TEXT, "Foreninger").click()
         self.save_screenshot_and_html("union_page")
 
-        # Test the region filter - search for Hovedstaden
+        # Test the region filter - search for Østdanmark
         select_element = get_select_element_by_onchange(self.browser, 0)
         select = Select(select_element)
-        select.select_by_visible_text("Hovedstaden")
+        select.select_by_visible_text("Østdanmark")
         self.browser.find_element(By.XPATH, '//input[@type="submit"]').click()
-        self.save_screenshot_and_html("filter_region_hovedstaden")
+        self.save_screenshot_and_html("filter_region_østdanmark")
         rows = self.browser.find_elements(By.CSS_SELECTOR, "#result_list tbody tr")
-        self.assertEqual(len(rows), 1)
-        self.assertIn("Union1", rows[0].text)
+        self.assertEqual(len(rows), 2)
+        self.assertIn("Union1", " ".join(row.text for row in rows))
+        self.assertIn("Union2", " ".join(row.text for row in rows))
 
         # Reset filter by navigating back to the main page
         self.browser.find_element(By.LINK_TEXT, "Foreninger").click()
 
-        # Test the region filter - search for Sjælland
+        # Test the region filter - search for Nordjylland
         select_element = get_select_element_by_onchange(self.browser, 0)
         select = Select(select_element)
-        select.select_by_visible_text("Sjælland")
+        select.select_by_visible_text("Nordjylland")
         self.browser.find_element(By.XPATH, '//input[@type="submit"]').click()
-        self.save_screenshot_and_html("filter_region_sjælland")
+        self.save_screenshot_and_html("filter_region_nordjylland")
         rows = self.browser.find_elements(By.CSS_SELECTOR, "#result_list tbody tr")
         self.assertEqual(len(rows), 1)
-        self.assertIn("Union2", rows[0].text)
+        self.assertIn("Union3", rows[0].text)
 
         # Reset filter by navigating back to the main page
         self.browser.find_element(By.LINK_TEXT, "Foreninger").click()

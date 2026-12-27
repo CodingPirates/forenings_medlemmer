@@ -21,7 +21,7 @@ class DepartmentSignupTest(StaticLiveServerTestCase):
             isVisible=True,
             closed_at=None,
         )
-        self.department_1.address.region = "Region Hovedstaden"
+        self.department_1.address.region = "Region Østdanmark"
         self.department_1.address.save()
 
         chrome_options = webdriver.ChromeOptions()
@@ -52,7 +52,7 @@ class DepartmentSignupTest(StaticLiveServerTestCase):
             EC.presence_of_element_located(
                 (
                     By.XPATH,
-                    "//div[@id='menu-tabs']/section[@id='alle-ventelister']/div[@id='region-tabs']/ul/li[@id='tab-region-hovedstaden']",
+                    "//div[@id='menu-tabs']/section[@id='alle-ventelister']/div[@id='region-tabs']/ul/li[@id='tab-region-stdanmark']",
                 )
             )
         )
@@ -61,7 +61,7 @@ class DepartmentSignupTest(StaticLiveServerTestCase):
 
         region_tab = self.browser.find_element(
             By.XPATH,
-            "//div[@id='menu-tabs']/section[@id='alle-ventelister']/div[@id='region-tabs']/ul/li[@id='tab-region-hovedstaden']",
+            "//div[@id='menu-tabs']/section[@id='alle-ventelister']/div[@id='region-tabs']/ul/li[@id='tab-region-stdanmark']",
         )
 
         self.browser.execute_script("arguments[0].scrollIntoView(true);", region_tab)
@@ -72,9 +72,9 @@ class DepartmentSignupTest(StaticLiveServerTestCase):
 
         self.browser.save_screenshot("test-screens/department_signup_4.png")
 
-        # check that the department we made in the "Hovedstaden" region is present
+        # check that the department we made in the "Østdanmark" region is present
         department_name = self.browser.find_element(
-            By.XPATH, "//tbody[@id='table-body-region-hovedstaden']/tr/td"
+            By.XPATH, "//tbody[@id='table-body-region-stdanmark']/tr/td"
         ).get_attribute("innerText")
         self.assertEqual(department_name, self.department_1.name)
 

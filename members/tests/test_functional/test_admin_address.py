@@ -35,7 +35,7 @@ class AddressAdminTest(StaticLiveServerTestCase):
             housenumber="1",
             city="City 1",
             zipcode="1234",
-            region="Region Hovedstaden",
+            region="Region Østdanmark",
             descriptiontext="Original description",
         )
         self.union = Union.objects.create(name="Union1", address=self.address1)

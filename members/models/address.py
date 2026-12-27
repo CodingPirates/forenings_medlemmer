@@ -29,10 +29,9 @@ class Address(models.Model):
     zipcode = models.CharField("Postnummer", max_length=4)
     REGION_CHOICES = (
         ("Region Syddanmark", "Syddanmark"),
-        ("Region Hovedstaden", "Hovedstaden"),
         ("Region Nordjylland", "Nordjylland"),
         ("Region Midtjylland", "Midtjylland"),
-        ("Region Sjælland", "Sjælland"),
+        ("Region Østdanmark", "Østdanmark"),
         ("Online", "Online"),
         ("Andet", "Andet"),
     )

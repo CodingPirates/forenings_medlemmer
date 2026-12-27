@@ -43,13 +43,13 @@ class DepartmentAdminTest(StaticLiveServerTestCase):
             streetname="Street 1",
             city="City 1",
             zipcode="1234",
-            region="Region Hovedstaden",
+            region="Region Østdanmark",
         )
         self.address2 = Address.objects.create(
             streetname="Street 2",
             city="City 2",
             zipcode="5678",
-            region="Region Sjælland",
+            region="Region Østdanmark",
         )
         self.union = Union.objects.create(name="Union1", address=self.address1)
         self.family = Family.objects.create()
@@ -201,27 +201,19 @@ class DepartmentAdminTest(StaticLiveServerTestCase):
         self.browser.find_element(By.LINK_TEXT, "Afdelinger").click()
         self.save_screenshot_and_html("department_page")
 
-        # Test the region filter - search for Hovedstaden
+        # Test the region filter - search for Østdanmark
         select_element = get_select_element_by_onchange(self.browser, 0)
         select = Select(select_element)
-        select.select_by_visible_text("Hovedstaden")
+        select.select_by_visible_text("Østdanmark")
         self.browser.find_element(By.XPATH, '//input[@type="submit"]').click()
-        self.save_screenshot_and_html("filter_region_hovedstaden")
+        self.save_screenshot_and_html("filter_region_østdanmark")
         rows = self.browser.find_elements(By.CSS_SELECTOR, "#result_list tbody tr")
         self.assertEqual(
-            len(rows), 1, f"Expected 1 row, but found {len(rows)} rows. Rows: {rows}"
+            len(rows), 2, f"Expected 2 rows, but found {len(rows)} rows. Rows: {rows}"
         )
 
-        # Test the region filter - search for Sjælland
-        self.browser.find_element(By.LINK_TEXT, "Afdelinger").click()
-        select_element = get_select_element_by_onchange(self.browser, 0)
-        select = Select(select_element)
-        select.select_by_visible_text("Sjælland")
-        self.browser.find_element(By.XPATH, '//input[@type="submit"]').click()
-        self.save_screenshot_and_html("filter_region_sjælland")
-        rows = self.browser.find_elements(By.CSS_SELECTOR, "#result_list tbody tr")
-        self.assertEqual(len(rows), 1)
-        self.assertIn("Department2", rows[0].text)
+        self.assertIn("Department1", " ".join(row.text for row in rows))
+        self.assertIn("Department2", " ".join(row.text for row in rows))
 
         # Test the union filter
         self.browser.find_element(By.LINK_TEXT, "Afdelinger").click()
