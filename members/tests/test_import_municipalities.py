@@ -33,7 +33,10 @@ class ImportMunicipalitiesTest(TestCase):
     def test_keep_existing_updates_by_name_and_preserves_other_records(self):
         output = StringIO()
         call_command(
-            "import_municipalities", str(self.csv_file), "--keep-existing", stdout=output
+            "import_municipalities",
+            str(self.csv_file),
+            "--keep-existing",
+            stdout=output,
         )
 
         self.existing.refresh_from_db()
@@ -44,11 +47,16 @@ class ImportMunicipalitiesTest(TestCase):
         self.assertEqual(self.existing.region, "Region Østdanmark")
         self.assertTrue(Municipality.objects.filter(pk=self.other.pk).exists())
         self.assertEqual(Municipality.objects.count(), 3)
-        self.assertTrue(Municipality.objects.filter(name="New", dawa_id="0004").exists())
+        self.assertTrue(
+            Municipality.objects.filter(name="New", dawa_id="0004").exists()
+        )
         self.assertIn("Updated municipality: Existing", output.getvalue())
 
         call_command(
-            "import_municipalities", str(self.csv_file), "--keep-existing", stdout=output
+            "import_municipalities",
+            str(self.csv_file),
+            "--keep-existing",
+            stdout=output,
         )
         self.assertEqual(Municipality.objects.count(), 3)
 
