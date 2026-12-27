@@ -210,6 +210,7 @@ class DepartmentAdmin(admin.ModelAdmin):
 
     actions = [
         "export_department_info_csv",
+        "export_department_list_csv",
         "update_activity_mode_action",
     ]
 
@@ -562,9 +563,22 @@ class DepartmentAdmin(admin.ModelAdmin):
     waitinglist_count_link.admin_order_field = "waitinglist_count"
 
     def export_department_info_csv(self, request, queryset):
+        return self._export_department_csv(request, queryset, include_leaders=True)
+
+    export_department_info_csv.short_description = (
+        "Eksporter liste af afdelinger med afdelingsledere (CSV)"
+    )
+
+    def export_department_list_csv(self, request, queryset):
+        return self._export_department_csv(request, queryset, include_leaders=False)
+
+    export_department_list_csv.short_description = "Eksporter liste af afdelinger (CSV)"
+
+    def _export_department_csv(self, request, queryset, include_leaders):
         result_string = '"Forening"; "Afdeling"; "Email"; '
         result_string += '"Afdeling-Startdato"; "Afdeling-lukkedato"; '
-        result_string += '"Kaptajn"; "Kaptajn-email"; "Kaptajn-telefon"; '
+        if include_leaders:
+            result_string += '"Kaptajn"; "Kaptajn-email"; "Kaptajn-telefon"; '
         result_string += '"Adresse"; "Post#"; "By"; "Region"; "Kommune"; '
         result_string += '"Dato-sidste-forløb"; "Dato-sidste-arrangement"; '
         result_string += (
@@ -605,7 +619,9 @@ class DepartmentAdmin(admin.ModelAdmin):
 
             leaders = d.department_leaders.all().order_by("name")
 
-            if leaders.count() == 0:
+            if not include_leaders:
+                result_string += info1 + info2 + "\n"
+            elif leaders.count() == 0:
                 result_string += info1 + ";;;" + info2 + "\n"
             else:
                 for leader in leaders:
@@ -619,12 +635,9 @@ class DepartmentAdmin(admin.ModelAdmin):
             f"{codecs.BOM_UTF8.decode('utf-8')}{result_string}",
             content_type="text/csv; charset=utf-8",
         )
-        response["Content-Disposition"] = 'attachment; filename="afdelingsinfo.csv"'
+        filename = "afdelingsinfo.csv" if include_leaders else "afdelinger.csv"
+        response["Content-Disposition"] = f'attachment; filename="{filename}"'
         return response
-
-    export_department_info_csv.short_description = (
-        "Eksporter afdelingsinformationer (CSV)"
-    )
 
 
 def GetLastDate(department_id, activity_type):
