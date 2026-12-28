@@ -641,7 +641,7 @@ class AdminActions(admin.ModelAdmin):
 
         result_string = """"Forening"; "Afdeling"; "Aktivitet"; "Navn";\
             "Alder"; "Køn"; "Post-nr"; "Betalingsinfo"; "forældre navn";\
-            "forældre email"; "forældre tlf"; "Foto-tilladelse";\
+            "forældre email"; "forældre tlf"; "Foto-tilladelse"; "Dele med samarbejdspartnere"; "Samarbejdspartnere med tilladelse";\
             "Note til arrangørerne"\n"""
         for p in participants:
             gender = p.person.gender_text()
@@ -689,6 +689,12 @@ class AdminActions(admin.ModelAdmin):
                 + parent_phone
                 + ";"
                 + photo
+                + ";"
+                + p.share_photos_with_partners_text()
+                + ";"
+                + '"'
+                + p.consented_partners.replace('"', '""')
+                + '"'
                 + ";"
                 + '"'
                 + p.note.replace('"', '""')

@@ -155,4 +155,28 @@
         {% endif %}
       {% endif %}
     </div>
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        const photoPermission = document.getElementById("id_photo_permission");
+        const partnerConsent = document.getElementById("id_share_photos_with_partners");
+        const partnerSection = document.getElementById("partner-consent");
+        if (!photoPermission || !partnerConsent || !partnerSection) return;
+
+        function updatePartnerConsent() {
+          const wasDisabled = partnerConsent.disabled;
+          const disabled = photoPermission.value === "NO";
+          partnerConsent.disabled = disabled;
+          partnerConsent.required = !disabled;
+          partnerSection.classList.toggle("opacity-50", disabled);
+          if (disabled) {
+            partnerConsent.value = "NO";
+          } else if (wasDisabled) {
+            partnerConsent.value = "";
+          }
+        }
+
+        photoPermission.addEventListener("change", updatePartnerConsent);
+        updatePartnerConsent();
+      });
+    </script>
 {% endblock %}

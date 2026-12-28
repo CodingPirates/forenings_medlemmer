@@ -214,6 +214,8 @@ class ActivityParticipantAdmin(admin.ModelAdmin):
             "activity_person_gender",
             "person_age_years",
             "photo_permission",
+            "share_photos_with_partners_text",
+            "consented_partners",
             "note",
             "activity_payment_info_html",
             "activity_family_email_link",
@@ -248,6 +250,7 @@ class ActivityParticipantAdmin(admin.ModelAdmin):
         "person",
         "activity",
     )
+    readonly_fields = ("share_photos_with_partners", "consented_partners")
 
     date_hierarchy = "activity__start_date"
 

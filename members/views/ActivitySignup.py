@@ -178,7 +178,7 @@ def ActivitySignup(request, activity_id, person_id=None):
                 code="no_parent_guardian",
             )
 
-        signup_form = ActivitySignupForm(request.POST)
+        signup_form = ActivitySignupForm(request.POST, activity=activity)
 
         if signup_form.is_valid():
             # Sign up and redirect to payment link or family page
@@ -229,6 +229,11 @@ def ActivitySignup(request, activity_id, person_id=None):
                 return HttpResponse("Du skal vælge om vi må tage billeder eller ej.")
 
             participant.photo_permission = signup_form.cleaned_data["photo_permission"]
+            participant.share_photos_with_partners = (
+                signup_form.cleaned_data.get("share_photos_with_partners") == "YES"
+            )
+            if participant.share_photos_with_partners:
+                participant.consented_partners = ", ".join(signup_form.partners)
             participant.save()
 
             # return user to list of activities where they are participating
@@ -275,7 +280,7 @@ def ActivitySignup(request, activity_id, person_id=None):
             return HttpResponseRedirect(return_link_url)
 
     else:
-        signup_form = ActivitySignupForm()
+        signup_form = ActivitySignupForm(activity=activity)
 
     context = {
         "activity": activity,
