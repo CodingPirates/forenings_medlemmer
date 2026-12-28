@@ -39,6 +39,12 @@ class ActivityParticipant(models.Model):
         choices=PHOTO_PERMISSION_CHOICES,
         default=PHOTO_NOTOK,
     )
+    share_photos_with_partners = models.BooleanField(
+        "Dele med samarbejdspartnere", default=False
+    )
+    consented_partners = models.TextField(
+        "Samarbejdspartnere med tilladelse", blank=True
+    )
     price_in_dkk = models.DecimalField(
         "Pris", max_digits=10, decimal_places=2, default=425
     )
@@ -51,6 +57,11 @@ class ActivityParticipant(models.Model):
             + ", "
             + self.activity.name
         )
+
+    def share_photos_with_partners_text(self):
+        return "Ja" if self.share_photos_with_partners else "Nej"
+
+    share_photos_with_partners_text.short_description = "Dele med samarbejdspartnere"
 
     def paid(self):
         # not paid if unconfirmed payments on this activity participation

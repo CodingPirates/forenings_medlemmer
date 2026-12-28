@@ -49,6 +49,11 @@ class Activity(models.Model):
     responsible_contact = models.EmailField("E-mail")
     description = models.TextField("Beskrivelse", blank=False)
     instructions = models.TextField("Tilmeldings instruktioner", blank=True)
+    partners = models.TextField(
+        "Samarbejdspartnere",
+        blank=True,
+        help_text="Angiv én samarbejdspartner pr. linje eller adskil dem med komma.",
+    )
     start_date = models.DateField("Start")
     end_date = models.DateField("Slut")
     signup_closing = models.DateField("Tilmelding lukker", null=True)
@@ -105,6 +110,13 @@ class Activity(models.Model):
 
     def is_season(self):
         return self.activitytype_id == "FORLØB"
+
+    def partner_names(self):
+        return [
+            name.strip()
+            for name in self.partners.replace(",", "\n").splitlines()
+            if name.strip()
+        ]
 
     def is_eligable_for_membership(self):
         return (

@@ -35,6 +35,8 @@ class ActivityParticipantInline(admin.TabularInline):
         "person",
         "note",
         "photo_permission",
+        "share_photos_with_partners_text",
+        "consented_partners",
         "payment_info_html",
     )
     readonly_fields = fields
@@ -345,6 +347,7 @@ class ActivityAdmin(admin.ModelAdmin):
         "department__union__name",
         "department__name",
         "description",
+        "partners",
     )
 
     def get_readonly_fields(self, request, obj=None):
@@ -693,6 +696,15 @@ class ActivityAdmin(admin.ModelAdmin):
                         "max_age",
                     ),
                 ),
+            },
+        ),
+        (
+            "Samarbejdspartnere",
+            {
+                "description": """<p>Angiv de samarbejdspartnere, som aktiviteten afholdes sammen med.</p>
+                <p>Ved tilmelding spørges der om tilladelse til at dele billeder og videoer med dem.</p>
+                <p>Lad feltet stå tomt, hvis der ikke er nogen samarbejdspartnere.</p>""",
+                "fields": ("partners",),
             },
         ),
         (

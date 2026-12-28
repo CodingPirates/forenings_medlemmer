@@ -2,6 +2,7 @@ from crispy_forms.bootstrap import FormActions
 from crispy_forms.helper import FormHelper
 from crispy_forms.layout import HTML, Div, Field, Fieldset, Layout, Submit
 from django import forms
+from django.core import signing
 from django.utils.safestring import mark_safe
 
 from members.models.activityparticipant import ActivityParticipant
@@ -9,7 +10,18 @@ from members.models.activityparticipant import ActivityParticipant
 
 class ActivitySignupForm(forms.Form):
     def __init__(self, *args, **kwargs):
+        self.activity = kwargs.pop("activity")
         super(ActivitySignupForm, self).__init__(*args, **kwargs)
+        self.partners = self.activity.partner_names()
+        self.fields["partners_snapshot"].initial = signing.dumps(
+            [self.activity.pk, self.partners], salt="activity-signup-partners"
+        )
+        if self.partners:
+            self.fields["share_photos_with_partners"] = forms.ChoiceField(
+                label="Må Coding Pirates dele billeder og videoer af den tilmeldte person med vores samarbejdspartner(e), som vi afholder aktiviteten sammen med?",
+                choices=(("", "Vælg ja eller nej"), ("YES", "Ja"), ("NO", "Nej")),
+                required=False,
+            )
         self.helper = FormHelper()
         self.helper.form_method = "post"
         self.helper.form_action = ""
@@ -61,6 +73,25 @@ class ActivitySignupForm(forms.Form):
                             ),
                             Div(
                                 "photo_permission",
+                                *(
+                                    [
+                                        Div(
+                                            HTML(
+                                                "<strong>Aktivitetens samarbejdspartnere:</strong>"
+                                                "<ul>{% for partner in activity.partner_names %}<li>{{ partner }}</li>{% endfor %}</ul>"
+                                            ),
+                                            "share_photos_with_partners",
+                                            HTML(
+                                                "<small>Deling kræver, at der er givet tilladelse til billeder og videoer.</small>"
+                                            ),
+                                            css_id="partner-consent",
+                                            css_class="border rounded bg-light p-3 mb-3",
+                                        )
+                                    ]
+                                    if self.partners
+                                    else []
+                                ),
+                                "partners_snapshot",
                                 "read_conditions",
                                 css_class="col-md-6",
                             ),
@@ -113,6 +144,7 @@ class ActivitySignupForm(forms.Form):
             ),
         ),
     )
+    partners_snapshot = forms.CharField(widget=forms.HiddenInput)
     read_conditions = forms.ChoiceField(
         label=mark_safe(
             "Har du <a target='_blank' href=https://codingpirates.dk/medlemsbetingelser/>læst</a> og accepterer du vores handelsbetingelser?"
@@ -123,8 +155,22 @@ class ActivitySignupForm(forms.Form):
     )
 
     def clean(self):
+        super().clean()
         read_conditions = self.cleaned_data.get("read_conditions")
         photo_permission = self.cleaned_data.get("photo_permission")
+
+        snapshot = self.cleaned_data.get("partners_snapshot")
+        if snapshot:
+            try:
+                displayed_partners = signing.loads(
+                    snapshot, salt="activity-signup-partners"
+                )
+            except signing.BadSignature:
+                displayed_partners = None
+            if displayed_partners != [self.activity.pk, self.partners]:
+                raise forms.ValidationError(
+                    "Aktivitetens samarbejdspartnere er ændret. Genindlæs siden og tag stilling igen."
+                )
 
         if read_conditions == "NO":
             self.add_error(
@@ -136,3 +182,16 @@ class ActivitySignupForm(forms.Form):
             self.add_error(
                 "photo_permission", "Du skal vælge om vi må tage billeder eller ej."
             )
+
+        if self.partners:
+            if photo_permission == ActivityParticipant.PHOTO_NOTOK:
+                self.cleaned_data["share_photos_with_partners"] = "NO"
+            elif (
+                photo_permission == ActivityParticipant.PHOTO_OK
+                and not self.cleaned_data.get("share_photos_with_partners")
+                and "share_photos_with_partners" not in self.errors
+            ):
+                self.add_error(
+                    "share_photos_with_partners",
+                    "Du skal vælge om billeder og videoer må deles med samarbejdspartnere.",
+                )
