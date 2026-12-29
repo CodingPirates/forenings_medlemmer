@@ -30,6 +30,25 @@ def get_address_by_id(id_lokalid):
     return response.json()
 
 
+def wash_address(address):
+    response = requests.request(
+        "GET",
+        f"{settings.ADRESSEVAELGER_BASE_URL}/vask/",
+        params={"token": settings.ADRESSEVAELGER_TOKEN, "adresse": address},
+        timeout=10,
+    )
+    if response.status_code != 200:
+        raise requests.HTTPError(
+            f"Adressevask returnerede HTTP {response.status_code}", response=response
+        )
+    data = response.json()
+    accuracy = data["vaskestatus"]["kode"]
+    result = data["vaskeresultat"]
+    if accuracy < 900 or result["status"] != 3:
+        return None
+    return result["adresse_id_lokalid"], accuracy
+
+
 def search_address(text):
     """Search for an address by text. Returns the id_lokalid of the first adresse result."""
     response = requests.get(
