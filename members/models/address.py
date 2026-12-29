@@ -1,5 +1,3 @@
-import requests
-
 from django.db import models
 from django.conf import settings
 
@@ -7,6 +5,7 @@ from members.utils.address_lookup import (
     get_address_by_id,
     parse_address_data,
     apply_address_data,
+    wash_address,
 )
 
 from .department import Department
@@ -76,22 +75,10 @@ class Address(models.Model):
 
     def get_ext_address_data(self):
         if self.ext_address_id == "":
-            wash_resp = requests.request(
-                "GET",
-                f"{settings.ADRESSEVAELGER_BASE_URL}/vask/",
-                params={"token": settings.ADRESSEVAELGER_TOKEN, "adresse": str(self)},
-            )
-            _accuracy = wash_resp.json()["vaskestatus"]["kode"]
-            _status = wash_resp.json()["vaskeresultat"]["status"]
-            # Address accuracy is determined by codes shown here: https://confluence.kds.dk/display/ADV/Adressevask
-            # Also verify that status is 3 - in other words the address is current
-            if wash_resp.status_code != 200 or _accuracy < 900 or _status != 3:
+            result = wash_address(str(self))
+            if result is None:
                 return False
-            else:
-                self.ext_address_id = wash_resp.json()["vaskeresultat"][
-                    "adresse_id_lokalid"
-                ]
-                self.ext_address_accuracy = _accuracy
+            self.ext_address_id, self.ext_address_accuracy = result
 
         data = get_address_by_id(self.ext_address_id)
         if data is None:
@@ -99,8 +86,12 @@ class Address(models.Model):
             return False
 
         parsed = parse_address_data(data)
+        region = self.region
         apply_address_data(self, parsed)
-        self.municipality = parsed["municipality_name"]
+        if not parsed["region"]:
+            self.region = region
+        if parsed["municipality_name"]:
+            self.municipality = parsed["municipality_name"]
         return True
 
     @staticmethod

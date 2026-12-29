@@ -15,6 +15,23 @@
   position: relative;
 }
 
+.form-row.field-search_address {
+  overflow: visible;
+}
+
+.autocomplete-container .adressevaelger-suggestions {
+  top: 100%;
+}
+
+.form-row.field-search_address .adressevaelger-suggestions {
+  margin: 0;
+  padding: 2px;
+}
+
+.address-lookup-error {
+  color: #ba2121;
+}
+
 .adressevaelger-suggestions {
   margin: 0;
   padding: 2px;

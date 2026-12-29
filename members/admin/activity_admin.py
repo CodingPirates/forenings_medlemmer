@@ -22,6 +22,7 @@ from members.models import (
     Union,
 )
 from members.models.activitytype import ActivityType
+from .address_admin import AddressAutocompleteSelect, AddressChoiceField
 
 
 class ActivityParticipantInline(admin.TabularInline):
@@ -578,6 +579,8 @@ class ActivityAdmin(admin.ModelAdmin):
 
         if db_field.name == "address":
             kwargs["queryset"] = Address.get_user_addresses(request.user)
+            kwargs["form_class"] = AddressChoiceField
+            kwargs["widget"] = AddressAutocompleteSelect(db_field, self.admin_site)
 
         if db_field.name == "activitytype" and not request.user.is_superuser:
             kwargs["queryset"] = ActivityType.objects.exclude(id="FORENINGSMEDLEMSKAB")
