@@ -367,7 +367,7 @@ class ActivityAdmin(admin.ModelAdmin):
     def save_model(self, request, obj, form, change):
         # Only set season_fee to default if no override reason is given
         if not obj.season_fee_change_reason:
-            if obj.activitytype_id == "FORLØB":
+            if obj.activitytype_id == "SÆSON":
                 obj.season_fee = MINIMUM_SEASON_PRICE_IN_DKK
             else:
                 obj.season_fee = 0
@@ -671,7 +671,7 @@ class ActivityAdmin(admin.ModelAdmin):
                 kan besvare ved tilmelding.</p>
                 <p>Fri tilmelding betyder, at alle, når som helst kan tilmelde sig denne
                 aktivitet - efter "først til mølle"-princippet.
-                Dette er kun til aktiviteter og klubaften-forløb/sæsoner i områder,
+                Dette er kun til aktiviteter og sæsoner i områder,
                 hvor der ikke er nogen venteliste. </p>
                 <p>Alle aktiviteter med fri tilmelding kommer til at stå med en stor "tilmeld"
                 knap på medlemssiden. <b>Afdelinger med venteliste bruger typisk ikke fri

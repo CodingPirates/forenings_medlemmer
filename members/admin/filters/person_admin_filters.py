@@ -13,7 +13,7 @@ class PersonParticipantCurrentYearListFilter(admin.SimpleListFilter):
         activities = [("none", "Deltager ikke"), ("any", "Alle deltagere samlet")]
         for activity in Activity.objects.filter(
             department__in=AdminUserInformation.get_departments_admin(request.user),
-            activitytype__id__in=["FORLØB", "ARRANGEMENT"],
+            activitytype__id__in=["SÆSON", "ARRANGEMENT"],
             start_date__year=timezone.now().year,
         ).order_by("department__name", "-start_date"):
             activities.append((str(activity.pk), str(activity)))
@@ -42,7 +42,7 @@ class PersonParticipantLastYearListFilter(admin.SimpleListFilter):
         activities = [("none", "Deltager ikke"), ("any", "Alle deltagere samlet")]
         for activity in Activity.objects.filter(
             department__in=AdminUserInformation.get_departments_admin(request.user),
-            activitytype__id__in=["FORLØB", "ARRANGEMENT"],
+            activitytype__id__in=["SÆSON", "ARRANGEMENT"],
             start_date__year=timezone.now().year - 1,
         ).order_by("department__name", "-start_date"):
             activities.append((str(activity.pk), str(activity)))
@@ -71,7 +71,7 @@ class PersonParticipantActiveListFilter(admin.SimpleListFilter):
         activities = [("none", "Deltager ikke"), ("any", "Alle deltagere samlet")]
         for activity in Activity.objects.filter(
             department__in=AdminUserInformation.get_departments_admin(request.user),
-            activitytype__id__in=["FORLØB", "ARRANGEMENT"],
+            activitytype__id__in=["SÆSON", "ARRANGEMENT"],
             end_date__gte=timezone.now(),
         ).order_by("department__name", "-start_date"):
             activities.append((str(activity.pk), str(activity)))

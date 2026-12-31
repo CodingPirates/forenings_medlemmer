@@ -23,9 +23,9 @@ class Activity(models.Model):
     activitytype = models.ForeignKey(
         "ActivityType",
         on_delete=models.CASCADE,
-        default="FORLØB",
+        default="SÆSON",
         verbose_name="Aktivitetstype",
-        help_text="""Angiv typen af aktivitet. Brugere vil se Forløb og Arrangementer under Aktiviteter.<br>Medlemskab og Støttemedlemskab vil blive vist på separate sider.<br>Medlemskab bliver oprettet automatisk af systemet.""",
+        help_text="""Angiv typen af aktivitet. Brugere vil se Sæson og Arrangementer under Aktiviteter.<br>Medlemskab og Støttemedlemskab vil blive vist på separate sider.<br>Medlemskab bliver oprettet automatisk af systemet.""",
     )
 
     season_fee = models.DecimalField(
@@ -35,7 +35,7 @@ class Activity(models.Model):
         default=None,
         null=True,
         blank=True,
-        help_text=f"""Standard er {ACTIVITY_MIN_AMOUNT} kr for sæson/forløb, 0 kr for Arrangementer og Støttemedlemskaber.<br>Beregnes automatisk ved oprettelse af aktiviteten.""",
+        help_text=f"""Standard er {ACTIVITY_MIN_AMOUNT} kr for sæson, 0 kr for Arrangementer og Støttemedlemskaber.<br>Beregnes automatisk ved oprettelse af aktiviteten.""",
     )
     season_fee_change_reason = models.CharField(
         "Begrundelse for ændring af sæsonbidrag",
@@ -55,16 +55,16 @@ class Activity(models.Model):
     updated_dtm = models.DateTimeField("Opdateret", auto_now=True)
     open_invite = models.BooleanField("Fri tilmelding", default=False)
     remove_from_waiting_list_on_invite = models.BooleanField(
-        "Fjern fra venteliste ved invitation til et forløb",
-        help_text="Hvis denne er slået til, fjernes personen automatisk fra denne afdelings venteliste ved invitation til et forløb.",
+        "Fjern fra venteliste ved invitation til en sæson",
+        help_text="Hvis denne er slået til, fjernes personen automatisk fra denne afdelings venteliste ved invitation til en sæson.",
         default=True,
     )
     remove_from_waiting_lists_on_signup = models.BooleanField(
-        "Fjern fra ventelister ved tilmelding til et forløb",
-        help_text="Hvis denne er slået til, fjernes personen automatisk fra alle ventelister ved tilmelding til et forløb..",
+        "Fjern fra ventelister ved tilmelding til en sæson",
+        help_text="Hvis denne er slået til, fjernes personen automatisk fra alle ventelister ved tilmelding til en sæson..",
         default=True,
     )
-    help_price = f"Hvis det er et forløb / en sæsonaktivitet fratrækkes der automatisk {ACTIVITY_MIN_AMOUNT} kr. til Coding Pirates Denmark pr. barn."
+    help_price = f"Hvis det er en sæson fratrækkes der automatisk {ACTIVITY_MIN_AMOUNT} kr. til Coding Pirates Denmark pr. deltager."
     price_in_dkk = models.DecimalField(
         "Pris", max_digits=10, decimal_places=2, default=500, help_text=help_price
     )
@@ -72,7 +72,7 @@ class Activity(models.Model):
     max_age = models.PositiveIntegerField("Maximum Alder", default=17)
     min_age = models.PositiveIntegerField("Minimum Alder", default=7)
     help_text = """Bestemmer om personerne bliver til medlem i forhold til DUF.
-        De fleste aktiviteter er forløb/sæsoner og medlemsberettiget. Hvis
+        De fleste aktiviteter er sæsoner og medlemsberettiget. Hvis
         du er i tvivl, så spørg på Slack i #medlemssystem_support."""
     address = models.ForeignKey(
         "Address", on_delete=models.PROTECT, verbose_name="Adresse", null=False
@@ -104,11 +104,11 @@ class Activity(models.Model):
         return self.department.name + ": " + self.name
 
     def is_season(self):
-        return self.activitytype_id == "FORLØB"
+        return self.activitytype_id == "SÆSON"
 
     def is_eligable_for_membership(self):
         return (
-            self.activitytype_id == "FORLØB"
+            self.activitytype_id == "SÆSON"
             or self.activitytype_id == "FORENINGSMEDLEMSKAB"
         )
 
@@ -137,7 +137,7 @@ class Activity(models.Model):
             if activitytype == "FORENINGSMEDLEMSKAB":
                 min_amount = self.MEMBERSHIP_MIN_AMOUNT
 
-            if activitytype == "FORLØB":
+            if activitytype == "SÆSON":
                 min_amount = (
                     self.season_fee
                     if self.season_fee is not None
@@ -191,12 +191,12 @@ class Activity(models.Model):
         ):
             # Validering er ikke for historiske aktiviteter
             duration = (self.end_date - self.start_date).days + 1
-            if self.activitytype.id == "FORLØB" and duration <= 14:
-                errors["end_date"] = "Et forløb skal vare mindst 15 dage."
+            if self.activitytype.id == "SÆSON" and duration <= 14:
+                errors["end_date"] = "En sæson skal vare mindst 15 dage."
             if self.activitytype.id == "ARRANGEMENT" and duration > 14:
                 errors["end_date"] = "Et arrangement kan maksimalt vare 14 dage."
 
-        if self.activitytype and self.activitytype.id == "FORLØB":
+        if self.activitytype and self.activitytype.id == "SÆSON":
             default_fee = settings.MINIMUM_SEASON_PRICE_IN_DKK
         else:
             default_fee = 0

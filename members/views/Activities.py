@@ -17,7 +17,7 @@ def Activities(request):
     current_activities = Activity.objects.filter(
         signup_closing__gte=timezone.now(),
         end_date__gte=timezone.now(),
-        activitytype__in=["FORLØB", "ARRANGEMENT"],
+        activitytype__in=["SÆSON", "ARRANGEMENT"],
         visible=True,
         visible_from__lte=timezone.now(),
     ).order_by("address__region", "name", "start_date")
@@ -91,7 +91,7 @@ def Activities(request):
             )
             participating = ActivityParticipant.objects.filter(
                 person__family=family,
-                activity__activitytype__in=["FORLØB", "ARRANGEMENT"],
+                activity__activitytype__in=["SÆSON", "ARRANGEMENT"],
                 person__anonymized=False,
             ).order_by("-activity__start_date")
 

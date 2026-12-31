@@ -35,10 +35,10 @@ class ActivityFactory(DjangoModelFactory):
     # needed since we removed `serialized_rollback` for tests, i.e. we recreate db
     activitytype = LazyFunction(
         lambda: ActivityType.objects.get_or_create(
-            id="FORLØB",
+            id="SÆSON",
             defaults={
-                "display_name": "Forløb",
-                "description": "Aktivitetsforløb med klubaftener.",
+                "display_name": "Sæson",
+                "description": "Aktiviteter med klubaftener.",
             },
         )[0]
     )

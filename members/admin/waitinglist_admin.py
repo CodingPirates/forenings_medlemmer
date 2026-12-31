@@ -39,7 +39,7 @@ class WaitingListActivityFilter(admin.SimpleListFilter):
         )
         for activity in Activity.objects.filter(
             department__in=accessible_departments,
-            activitytype__id__in=["FORLØB", "ARRANGEMENT"],
+            activitytype__id__in=["SÆSON", "ARRANGEMENT"],
             end_date__gte=timezone.now(),
         ).order_by("name"):
             activities.append(

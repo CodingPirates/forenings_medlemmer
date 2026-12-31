@@ -32,7 +32,7 @@ class ActivityInvite(models.Model):
     invite_dtm = models.DateField("Inviteret", default=timezone.now)
     expire_dtm = models.DateField("Udløber", default=_defaultInviteExpiretime)
     rejected_at = models.DateField("Afslået", blank=True, null=True)
-    help_price = f"Hvis det er et forløb / en sæsonaktivitet fratrækkes der automatisk {settings.MINIMUM_SEASON_PRICE_IN_DKK} kr. "
+    help_price = f"Hvis det er en sæson fratrækkes der automatisk {settings.MINIMUM_SEASON_PRICE_IN_DKK} kr. "
     help_price += (
         "til Coding Pirates Denmark pr. deltager. Denne pris overskriver prisen "
     )

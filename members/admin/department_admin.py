@@ -566,7 +566,7 @@ class DepartmentAdmin(admin.ModelAdmin):
         result_string += '"Afdeling-Startdato"; "Afdeling-lukkedato"; '
         result_string += '"Kaptajn"; "Kaptajn-email"; "Kaptajn-telefon"; '
         result_string += '"Adresse"; "Post#"; "By"; "Region"; "Kommune"; '
-        result_string += '"Dato-sidste-forløb"; "Dato-sidste-arrangement"; '
+        result_string += '"Dato-sidste-sæson"; "Dato-sidste-arrangement"; '
         result_string += (
             '"Dato-sidste-foreningsmedlemskab"; "Dato-sidste-støttemedlemskab"\n'
         )
@@ -598,7 +598,7 @@ class DepartmentAdmin(admin.ModelAdmin):
             info2 += d.address.region + ";"
             info2 += d.address.municipality + ";"
 
-            info2 += GetLastDate(d, "FORLØB") + ";"
+            info2 += GetLastDate(d, "SÆSON") + ";"
             info2 += GetLastDate(d, "ARRANGEMENT") + ";"
             info2 += GetLastDate(d, "FORENINGSMEDLEMSKAB") + ";"
             info2 += GetLastDate(d, "STØTTEMEDLEMSKAB") + ";"

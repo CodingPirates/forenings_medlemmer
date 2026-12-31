@@ -512,7 +512,7 @@ class AdminActions(admin.ModelAdmin):
                         department_id = int(department_id)
                         self.fields["activity"].queryset = Activity.objects.filter(
                             department_id=department_id,
-                            activitytype__id__in=["FORLØB", "ARRANGEMENT"],
+                            activitytype__id__in=["SÆSON", "ARRANGEMENT"],
                         ).order_by("-start_date", "name")
                     except (TypeError, ValueError):
                         self.fields["activity"].queryset = Activity.objects.none()
