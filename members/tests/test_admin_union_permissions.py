@@ -37,7 +37,7 @@ class UnionAdminPermissionsTest(TestCase):
             streetname="Adminvej",
             city="København",
             zipcode="2400",
-            region="Region Hovedstaden",
+            region="Region Østdanmark",
         )
         self.visible_union = Union.objects.create(name="Vanløse", address=self.address)
         self.hidden_union = Union.objects.create(name="Aarhus", address=self.address)

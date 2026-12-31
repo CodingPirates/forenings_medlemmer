@@ -158,10 +158,9 @@ class Person(models.Model):
     )
     REGION_CHOICES = (
         ("Region Syddanmark", "Syddanmark"),
-        ("Region Hovedstaden", "Hovedstaden"),
         ("Region Nordjylland", "Nordjylland"),
         ("Region Midtjylland", "Midtjylland"),
-        ("Region Sjælland", "Sjælland"),
+        ("Region Østdanmark", "Østdanmark"),
         ("Andet", "Andet"),
     )
     region = models.CharField(
