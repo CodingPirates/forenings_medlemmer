@@ -2,6 +2,7 @@ from django.conf import settings
 from django.contrib import admin, messages
 from django.core.exceptions import ValidationError
 from django.db import models
+from django.forms import ModelForm
 from django.http import QueryDict
 from django.shortcuts import redirect, render
 from django.urls import path, reverse
@@ -132,7 +133,41 @@ class ActivityDepartmentListFilter(admin.SimpleListFilter):
             return queryset.filter(department__pk=self.value())
 
 
+class ActivityAdminForm(ModelForm):
+    class Meta:
+        model = Activity
+        fields = "__all__"
+
+    def clean(self):
+        cleaned_data = super().clean()
+        activitytype = cleaned_data.get("activitytype")
+        reason = cleaned_data.get(
+            "season_fee_change_reason", self.instance.season_fee_change_reason
+        )
+        old_fee = self.instance.season_fee
+        old_default = (
+            MINIMUM_SEASON_PRICE_IN_DKK
+            if self.instance.activitytype_id == "FORLØB"
+            else 0
+        )
+        if (
+            self.instance.pk
+            and activitytype
+            and activitytype.pk != self.instance.activitytype_id
+            and not reason
+            and old_fee in (None, old_default)
+            and cleaned_data.get("season_fee", old_fee) == old_fee
+        ):
+            new_fee = MINIMUM_SEASON_PRICE_IN_DKK if activitytype.pk == "FORLØB" else 0
+            if "season_fee" in self.fields:
+                cleaned_data["season_fee"] = new_fee
+            else:
+                self.instance.season_fee = new_fee
+        return cleaned_data
+
+
 class ActivityAdmin(admin.ModelAdmin):
+    form = ActivityAdminForm
     actions = [
         AdminActions.export_participants_csv,
         "update_season_fee_action",
