@@ -98,7 +98,7 @@ class BaseVolunteerRequestForm(forms.ModelForm):
 
     activities = ActivityWithAddressAndLinkChoiceField(
         queryset=Activity.objects.filter(
-            activitytype__in=["FORLØB", "ARRANGEMENT"],
+            activitytype__in=["SÆSON", "ARRANGEMENT"],
             end_date__gte=timezone.now().date(),
         ).order_by("department__name", "name"),
         label="Aktiviteter",

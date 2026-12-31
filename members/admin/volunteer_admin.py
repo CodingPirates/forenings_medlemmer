@@ -142,14 +142,14 @@ class VolunteerAdminForm(forms.ModelForm):
                 department_id = int(self.data.get("department"))
                 self.fields["activity"].queryset = Activity.objects.filter(
                     department_id=department_id,
-                    activitytype__id__in=["FORLØB", "ARRANGEMENT"],
+                    activitytype__id__in=["SÆSON", "ARRANGEMENT"],
                 ).order_by("-start_date", "name")
             except (ValueError, TypeError):
                 pass  # invalid input from the client; ignore and fallback to empty Activity queryset
         elif self.instance.pk:
             self.fields["activity"].queryset = (
                 self.instance.department.activity_set.filter(
-                    activitytype__id__in=["FORLØB", "ARRANGEMENT"]
+                    activitytype__id__in=["SÆSON", "ARRANGEMENT"]
                 ).order_by("-start_date", "name")
             )
             self.fields["activity"].initial = self.instance.activity
@@ -362,7 +362,7 @@ class VolunteerAdmin(admin.ModelAdmin):
             request, queryset, search_term
         )
         queryset = queryset.filter(
-            Q(activity__activitytype_id__in=["FORLØB", "ARRANGEMENT"])
+            Q(activity__activitytype_id__in=["SÆSON", "ARRANGEMENT"])
             | Q(activity__isnull=True)
         )
         return queryset, use_distinct
@@ -387,7 +387,7 @@ class VolunteerAdmin(admin.ModelAdmin):
                 department_id = request.GET.get("department")
                 kwargs["queryset"] = Activity.objects.filter(
                     department_id=department_id,
-                    activity__activitytype_id__in=["FORLØB", "ARRANGEMENT"],
+                    activity__activitytype_id__in=["SÆSON", "ARRANGEMENT"],
                 ).order_by("-start_date", "name")
             else:
                 kwargs["queryset"] = Activity.objects.none()

@@ -290,7 +290,11 @@ class TestVolunteerSignupView(TestCase):
         # The flow is reset: the old code is dead and a new one must be requested
         self.assertNotIn("volunteer_verification_code", self.client.session)
         self.assertNotIn("volunteer_form_data", self.client.session)
-        self.client.post(reverse("volunteer_signup"), {"verification_code": real_code})
+        with self.assertLogs("members.auth", level="WARNING") as logs:
+            self.client.post(
+                reverse("volunteer_signup"), {"verification_code": real_code}
+            )
+        self._assert_auth_warnings(logs, [AuthLog.Event.CODE_FAILED])
         self.assertNotIn("_auth_user_id", self.client.session)
         self.assertFalse(VolunteerRequest.objects.filter(person=self.person).exists())
 

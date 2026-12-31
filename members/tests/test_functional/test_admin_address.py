@@ -44,8 +44,8 @@ class AddressAdminTest(StaticLiveServerTestCase):
         )
 
         self.activity_type, created = ActivityType.objects.get_or_create(
-            id="FORLØB",
-            defaults={"display_name": "Forløb", "description": "Forløb description"},
+            id="SÆSON",
+            defaults={"display_name": "Sæson", "description": "Sæson description"},
         )
         self.activity = Activity.objects.create(
             name="Activity1",

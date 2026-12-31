@@ -104,8 +104,8 @@ class DepartmentAdminTest(StaticLiveServerTestCase):
 
         # Create records for the four different activity types if they don't already exist
         self.activity_type1, created = ActivityType.objects.get_or_create(
-            id="FORLØB",
-            defaults={"display_name": "Forløb", "description": "Forløb description"},
+            id="SÆSON",
+            defaults={"display_name": "Sæson", "description": "Sæson description"},
         )
         self.activity_type2, created = ActivityType.objects.get_or_create(
             id="ARRANGEMENT",

@@ -85,9 +85,9 @@ class Union(models.Model):
         "Person", blank=True, verbose_name="Menige medlemmer"
     )
     board_members_old = models.TextField("Menige medlemmer", blank=True)
-    help_text = f"Medlemskabet skal koste minimum {settings.MINIMUM_MEMBERSHIP_PRICE_IN_DKK} kr. pga. Dansk Ungdoms Fællesråds medlemsdefinition."
+    help_text = f"Medlemskabet skal koste minimum {settings.MINIMUM_MEMBERSHIP_PRICE_IN_DKK} kr. jf. Coding Pirates Denmarks vedtægter §5 stk. 1."
     membership_price_in_dkk = models.DecimalField(
-        "Pris for medlemskab",
+        "Kontingent",
         max_digits=10,
         decimal_places=2,
         default=settings.MINIMUM_MEMBERSHIP_PRICE_IN_DKK,

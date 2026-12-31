@@ -58,8 +58,8 @@ class WaitingListAdminSeleniumTest(StaticLiveServerTestCase):
         )
 
         self.activity_type, _ = ActivityType.objects.get_or_create(
-            id="FORLØB",
-            defaults={"display_name": "Forløb", "description": "Forløb description"},
+            id="SÆSON",
+            defaults={"display_name": "Sæson", "description": "Sæson description"},
         )
         self.activity = ActivityFactory(
             name="Activity1",
